@@ -1,0 +1,182 @@
+// @/app/hooks/useStoryEngine.ts
+"use client";
+
+import { useEffect, useState } from "react";
+
+export type Scene =
+    | { type: "title"; content: string; duration?: number }
+    | { type: "text"; content: string; duration?: number }
+    | { type: "godText"; content: string; duration?: number }
+    | { type: "hypoText"; content: string; duration?: number }
+    | { type: "narration"; content: string; typewriter?: boolean; duration?: number }
+    | { type: "image"; image: any; duration?: number }
+    | { type: "background"; image: any }
+    | { type: "dialogue"; speaker: string; content: string }
+    | { type: "choice"; choices: { label: string; next: number }[] }
+    | { type: "endcard"; title: string; subtitle: string; actionText: string };
+
+interface UseStoryEngineOptions {
+    scenes: Scene[];
+    onSceneChange?: (sceneIndex: number) => void;
+}
+
+export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions) {
+    const [phase, setPhase] = useState(0);
+    const [background, setBackground] = useState<any | null>(null);
+    const [startTyping, setStartTyping] = useState(false);
+    const [canAdvance, setCanAdvance] = useState(false);
+    const [autoMode, setAutoMode] = useState(false);
+    const [isTransitioning, setIsTransitioning] = useState(false);
+
+    const currentScene = scenes[phase];
+    const isChoice = currentScene?.type === "choice";
+    const isEndCard = currentScene?.type === "endcard";
+
+    // Scene flow logic
+    useEffect(() => {
+        if (!currentScene) return;
+
+        setStartTyping(false);
+        setCanAdvance(false);
+
+        const timers: NodeJS.Timeout[] = [];
+
+        // Call scene change callback
+        onSceneChange?.(phase);
+
+        // Background scene transition
+        if (currentScene.type === "background") {
+            setIsTransitioning(true);
+            timers.push(
+                setTimeout(() => {
+                    setBackground(currentScene.image);
+                    setIsTransitioning(false);
+                    timers.push(setTimeout(() => setPhase((p) => p + 1), 600));
+                }, 300)
+            );
+            return () => timers.forEach(clearTimeout);
+        }
+
+        // End card: stop auto
+        if (isEndCard) {
+            setAutoMode(false);
+            setCanAdvance(true); // Allow clicking endcard
+            return;
+        }
+
+        // Choice: stop auto
+        if (isChoice) {
+            setAutoMode(false);
+            setCanAdvance(false); // Choices handle their own clicks
+            return;
+        }
+
+        // Title scene - quick advance
+        if (currentScene.type === "title") {
+            timers.push(setTimeout(() => setCanAdvance(true), 900));
+            return () => timers.forEach(clearTimeout);
+        }
+
+        // Start typewriter for narration
+        if (currentScene.type === "narration" && currentScene.typewriter) {
+            timers.push(
+                setTimeout(() => {
+                    setStartTyping(true);
+                    if (!autoMode) setCanAdvance(true);
+                }, 1000)
+            );
+        }
+
+        // Dialogue scenes - always allow advance
+        if (currentScene.type === "dialogue") {
+            timers.push(
+                setTimeout(() => {
+                    if (!autoMode) setCanAdvance(true);
+                }, 700)
+            );
+        }
+
+        // Auto mode progression
+        if (autoMode && "duration" in currentScene && currentScene.duration) {
+            timers.push(
+                setTimeout(() => setPhase((p) => p + 1), currentScene.duration)
+            );
+        }
+
+        // Manual mode advancement timing for other scene types
+        if (!autoMode && currentScene.type !== "narration" && currentScene.type !== "background" && currentScene.type !== "dialogue" && currentScene.type !== "title") {
+            timers.push(setTimeout(() => setCanAdvance(true), 800));
+        }
+
+        return () => timers.forEach(clearTimeout);
+    }, [phase, autoMode, isEndCard, isChoice, currentScene, onSceneChange]);
+
+    // Click/Space handling
+    useEffect(() => {
+        if (!canAdvance || isEndCard || isChoice) return;
+
+        const advance = () => {
+            setPhase((p) => Math.min(p + 1, scenes.length - 1));
+            setCanAdvance(false);
+        };
+
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                advance();
+            }
+        };
+
+        window.addEventListener("click", advance);
+        window.addEventListener("keydown", onKey);
+
+        return () => {
+            window.removeEventListener("click", advance);
+            window.removeEventListener("keydown", onKey);
+        };
+    }, [canAdvance, isEndCard, isChoice, scenes.length]);
+
+    const goToPhase = (newPhase: number) => {
+        setPhase(newPhase);
+        setCanAdvance(false);
+        setStartTyping(false);
+    };
+
+    const goBack = () => {
+        const newPhase = Math.max(0, phase - 1);
+        setPhase(newPhase);
+        setCanAdvance(false);
+        setStartTyping(false);
+
+        // Update background when going back
+        const prevScene = scenes[newPhase];
+        if (prevScene?.type === "background") {
+            setBackground(prevScene.image);
+        } else {
+            // Find the most recent background scene before current phase
+            for (let i = newPhase; i >= 0; i--) {
+                if (scenes[i]?.type === "background") {
+                    setBackground(scenes[i].image);
+                    break;
+                }
+            }
+        }
+    };
+
+    const toggleAuto = () => setAutoMode((v) => !v);
+
+    return {
+        phase,
+        currentScene,
+        background,
+        startTyping,
+        canAdvance,
+        autoMode,
+        isTransitioning,
+        isChoice,
+        isEndCard,
+        goToPhase,
+        goBack,
+        toggleAuto,
+    };
+}
