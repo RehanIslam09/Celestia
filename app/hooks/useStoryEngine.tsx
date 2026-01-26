@@ -104,7 +104,7 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
         }
 
         // Manual mode advancement timing for other scene types
-        if (!autoMode && currentScene.type !== "narration" && currentScene.type !== "background" && currentScene.type !== "dialogue" && currentScene.type !== "title") {
+        if (!autoMode && currentScene.type !== "narration") {
             timers.push(setTimeout(() => setCanAdvance(true), 800));
         }
 
