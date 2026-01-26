@@ -2,7 +2,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useStoryEngine } from "@/app/hooks/useStoryEngine";
+import { useStoryEngine, type Scene } from "@/app/hooks/useStoryEngine";
 import { SceneRenderer } from "@/app/components/StoryScenes";
 import { StoryLayout } from "@/app/components/StoryLayout";
 
@@ -14,176 +14,176 @@ import sceneMountain from "@/app/assets/chapter-1/sceneMountain.png";
 import sceneHypo from "@/app/assets/chapter-1/sceneHypo.png";
 import sceneDandelions from "@/app/assets/chapter-1/sceneDandelions.png";
 
-const scenes = [
+const scenes: Scene[] = [
     {
-        type: "title" as const,
+        type: "title",
         content: "Chapter I — The Fall of a Traveler",
         duration: 3500,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "I come from a sky that does not exist here. Worlds pass beneath my feet like dreams passing by the minds in endless sleep, well some burn, some bloom, but.. some fade quietly into the silence.",
         duration: 3000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "I am a traveler. A descender. One who walks between realities, I'm not here to rule them, but to understand them. And carry the stories of far of lands to my homeland.",
         typewriter: true,
         duration: 9000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "There was once a promise I made beneath a dying star. When my journey was over, I would return home… and take her to see the Sea of Dandelions.",
         duration: 3000,
     },
     {
-        type: "image" as const,
+        type: "image",
         image: sceneDandelions,
         duration: 5000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "A place where the wind sings, and the horizon never ends. A place where you can find heaven without looking for it.",
         duration: 3000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "This world welcomed me with snow. Mountains of ice rose like silent sentinels, their peaks swallowing the clouds themselves. And they wanted to swallow me whole too...",
         duration: 3000,
     },
     {
-        type: "image" as const,
+        type: "image",
         image: sceneArrival,
         duration: 5000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "The air was thin. Sharp. Alive. I descended carefully, keeping my powers steady, passing by unnoticed, unheard.",
         duration: 3000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content: "Or so I believed.",
         typewriter: true,
         duration: 5000,
     },
     {
-        type: "image" as const,
+        type: "image",
         image: sceneGod,
         duration: 4000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "The sky tore open. Space itself bent under a will far older than this land. A god descended. She was not born out of worship, but of authority. Her gaze pierced through the clouds, and locked in mine as I saw through the anger in her gaze.",
         duration: 3000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content: "Tholindis.",
         typewriter: true,
         duration: 4000,
     },
     {
-        type: "godText" as const,
+        type: "godText",
         content:
             "Mortals are never pleased by the blessings they have, Outlander your journey ends here. The arrogance of Mankind shall come to an end! ",
         duration: 3000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "She named me a threat. A foreign variable. A mistake that could unravel this world's fragile reality.",
         duration: 3000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "Before I could speak, before I could resist, her hand reached into my very existence.",
         typewriter: true,
         duration: 11000,
     },
     {
-        type: "image" as const,
+        type: "image",
         image: sceneFall,
         duration: 4500,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "My power was taken away, my right as a descender stripped from me. I fell from the sky like a broken star.",
         typewriter: true,
         duration: 12000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content: "The world spun. The cold rushed in. Darkness followed.",
         duration: 3000,
     },
     {
-        type: "image" as const,
+        type: "image",
         image: sceneMountain,
         duration: 4000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "When I awoke, snow blanketed everything. My body ached. My power was silent. I was no longer a traveler… only a stranger.",
         typewriter: true,
         duration: 14000,
     },
     {
-        type: "hypoText" as const,
+        type: "hypoText",
         content:
             "HEY!! It's dangerous to go alone like this, how did you even get here? Hypo never saw someone go by this route in her entire career as a guide!! Who even are you?",
         duration: 3000,
     },
     {
-        type: "image" as const,
+        type: "image",
         image: sceneHypo,
         duration: 4000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "That was when I met her. Hypo a mountain guide, who woke me up from my slumber.",
         typewriter: true,
         duration: 14000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "She spoke of becoming the greatest guide this world would ever know. I said nothing, as none of it made sense to me, but this was the first time I found human life on this barren planet.",
         duration: 5000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "She offered to be my guide traversing through this world, and I accepted.",
         typewriter: true,
         duration: 7000,
     },
     {
-        type: "narration" as const,
+        type: "narration",
         content:
             "If Tholindis had stolen my power, then I would reclaim it. If this world wished to bind me, then I would learn its laws.",
         typewriter: true,
         duration: 12000,
     },
     {
-        type: "text" as const,
+        type: "text",
         content:
             "For my promise. For the Sea of Dandelions waiting beyond the stars.",
         duration: 3000,
     },
     {
-        type: "endcard" as const,
+        type: "endcard",
         title: "Chapter I Complete",
         subtitle: "A fall is not the end of a journey.",
         actionText: "Continue to Chapter II",
@@ -207,12 +207,6 @@ export default function ChapterOnePage() {
         toggleAuto,
     } = useStoryEngine({
         scenes,
-        onSceneChange: (index) => {
-            // Handle image scenes for chapter 1 style
-            if (scenes[index]?.type === "image") {
-                // Chapter 1 doesn't use background persistence
-            }
-        },
     });
 
     return (
@@ -227,23 +221,13 @@ export default function ChapterOnePage() {
             onToggleAuto={toggleAuto}
             onBack={goBack}
         >
-            {scenes.map((scene, index) => (
-                <div
-                    key={index}
-                    className={`
-            absolute inset-0
-            flex items-center justify-center text-center
-            transition-opacity duration-1000
-            ${index === phase ? "opacity-100" : "opacity-0 pointer-events-none"}
-          `}
-                >
-                    <SceneRenderer
-                        scene={scene}
-                        startTyping={startTyping}
-                        onEndCardClick={() => router.push("/story/chapter-2")}
-                    />
-                </div>
-            ))}
+            {currentScene && (
+                <SceneRenderer
+                    scene={currentScene}
+                    startTyping={startTyping}
+                    onEndCardClick={() => router.push("/story/chapter-2")}
+                />
+            )}
         </StoryLayout>
     );
 }
