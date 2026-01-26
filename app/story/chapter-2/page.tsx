@@ -39,9 +39,8 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
         setStartTyping(false);
         setCanAdvance(false);
 
-        const timers: NodeJS.Timeout[] = [];
+        const timers: ReturnType<typeof setTimeout>[] = [];
 
-        // Call scene change callback
         onSceneChange?.(phase);
 
         // ---------- BACKGROUND SCENE ----------
@@ -112,7 +111,7 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
             timers.push(setTimeout(() => setPhase((p) => p + 1), 4000));
         }
 
-        // ---------- MANUAL MODE ADVANCE (FIXED) ----------
+        // ---------- MANUAL MODE ADVANCE ----------
         if (
             !autoMode &&
             !(
@@ -124,7 +123,7 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
         }
 
         return () => timers.forEach(clearTimeout);
-    }, [phase, autoMode, isEndCard, isChoice, currentScene, onSceneChange]);
+    }, [phase, autoMode, isEndCard, isChoice, onSceneChange, scenes, currentScene]);
 
     // ===================== CLICK / KEY ADVANCE =====================
     useEffect(() => {
@@ -135,6 +134,12 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
             setCanAdvance(false);
         };
 
+        const onClick = (e: MouseEvent) => {
+            const target = e.target as HTMLElement;
+            if (target.closest("button, input, textarea, select")) return;
+            advance();
+        };
+
         const onKey = (e: KeyboardEvent) => {
             if (e.key === " " || e.key === "Enter") {
                 e.preventDefault();
@@ -142,11 +147,11 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
             }
         };
 
-        window.addEventListener("click", advance);
+        window.addEventListener("click", onClick);
         window.addEventListener("keydown", onKey);
 
         return () => {
-            window.removeEventListener("click", advance);
+            window.removeEventListener("click", onClick);
             window.removeEventListener("keydown", onKey);
         };
     }, [canAdvance, isEndCard, isChoice, scenes.length]);
@@ -164,13 +169,11 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
         setCanAdvance(false);
         setStartTyping(false);
 
-        // Update background when going back
         const prevScene = scenes[newPhase];
 
         if (prevScene && prevScene.type === "background") {
             setBackground(prevScene.image);
         } else {
-            // Find the most recent background scene before current phase
             for (let i = newPhase; i >= 0; i--) {
                 const scene = scenes[i];
                 if (scene && scene.type === "background") {
