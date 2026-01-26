@@ -150,13 +150,15 @@ export function useStoryEngine({ scenes, onSceneChange }: UseStoryEngineOptions)
 
         // Update background when going back
         const prevScene = scenes[newPhase];
-        if (prevScene?.type === "background") {
+
+        if (prevScene && prevScene.type === "background") {
             setBackground(prevScene.image);
         } else {
             // Find the most recent background scene before current phase
             for (let i = newPhase; i >= 0; i--) {
-                if (scenes[i]?.type === "background") {
-                    setBackground(scenes[i].image);
+                const scene = scenes[i];
+                if (scene && scene.type === "background") {
+                    setBackground(scene.image);
                     break;
                 }
             }
